@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+
+# Archivos generados (se reconstruyen con los scripts de build/)
+*.docx
+!build/reference.docx
+*.zip
+*.pdf
+salida/
+capitulos-docx/
+capitulos-docx-ampliado/
+asistentes-zip/
+
+# Sistema
+.DS_Store
+Thumbs.db
+~$*
