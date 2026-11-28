@@ -7,7 +7,7 @@ from recursos import R
 
 MS = sys.argv[1]       # carpeta del manuscrito
 OUT = sys.argv[2]      # archivo .md de salida
-REPO = "github.com/TU-USUARIO/asistentes-ia-empresa"
+REPO = "https://github.com/gundisulf-ulf/libro-ia-empresa/tree/main/asistentes"
 FECHA = "21-11-2026"
 
 PARTES = {1: "Parte I. Fundamentos", 3: "Parte II. La IA en las funciones de la empresa",
@@ -21,7 +21,7 @@ def asistentes(cap):
          "Estos asistentes permiten practicar lo explicado en el capítulo. Se descargan del repositorio del libro y se instalan en Claude, Gemini, ChatGPT o Microsoft Copilot siguiendo el Apéndice A.", ""]
     for a in L:
         d = a["descripcion"].split(" Úsalo")[0]
-        t += [f"> **{a['nombre']}**  ", f"> {d}  ", f"> Descarga: {REPO} → capitulo-{cap:02d}/{a['slug']}", ""]
+        t += [f"> **{a['nombre']}**  ", f"> {d}  ", f"> Descarga: <{REPO}/capitulo-{cap:02d}/{a['slug']}>", ""]
     return "\n".join(t)
 
 def herramientas(cap):
@@ -82,7 +82,7 @@ Cada capítulo sigue la misma estructura:
 
 ## Sobre los asistentes del libro
 
-Los asistentes se publican en formato *skill* (un archivo SKILL.md por asistente), el formato abierto que aceptan hoy Claude, Gemini y ChatGPT, y que puede usarse también como instrucciones de un agente de Microsoft Copilot. Se descargan gratuitamente del repositorio del libro ({REPO}). El Apéndice A explica cómo instalarlos.
+Los asistentes se publican en formato *skill* (un archivo SKILL.md por asistente), el formato abierto que aceptan hoy Claude, Gemini y ChatGPT, y que puede usarse también como instrucciones de un agente de Microsoft Copilot. Se descargan gratuitamente del repositorio del libro: <{REPO}>. El Apéndice A explica cómo instalarlos.
 
 Los asistentes son material didáctico. Sus respuestas deben revisarse siempre y no sustituyen el asesoramiento profesional. No introduzcas datos personales ni confidenciales sin autorización de tu organización.
 
@@ -103,11 +103,11 @@ for f in sorted(glob.glob(os.path.join(MS, "[0-9][0-9]-*.md"))):
 
 apA = f"""# Apéndice A. Cómo instalar los asistentes del libro
 
-Todos los asistentes están en el repositorio {REPO}. Cada uno tiene una carpeta con su archivo SKILL.md y un archivo ZIP listo para subir (carpeta `asistentes-zip`). Ninguna plataforma permite hoy publicar un asistente con un enlace público abierto, por eso cada lector lo instala en su propia cuenta.
+Todos los asistentes están en el repositorio del libro en GitHub: <{REPO}>. Cada asistente tiene su propia carpeta, cuyo enlace figura en la tabla del final de este apéndice y en cada capítulo, con su archivo SKILL.md. Para descargarlo, abre el archivo SKILL.md en GitHub y pulsa el botón de descarga (*Download raw file*). Para descargar todos los asistentes a la vez, abre la página principal del repositorio y elige **Code > Download ZIP**. Ninguna plataforma permite hoy publicar un asistente con un enlace público abierto, por eso cada lector lo instala en su propia cuenta.
 
 ## Claude
 
-1. Descarga el ZIP del asistente.
+1. Descarga el SKILL.md del asistente, guárdalo en una carpeta con el nombre del asistente y comprime esa carpeta en un archivo ZIP.
 2. Activa la ejecución de código y la creación de archivos en la configuración de Claude (en Team y Enterprise lo controla el administrador).
 3. Ve a **Customize > Skills**, pulsa **+**, después **Create skill** y elige **Upload a skill**.
 4. Sube el ZIP. El asistente aparece con un interruptor para activarlo.
@@ -147,7 +147,7 @@ El acceso depende de las licencias de tu organización.
 | --- | --- | --- |
 """
 for a in sorted(A, key=lambda a: a["cap"]):
-    apA += f"| {a['cap']} | {a['nombre']} | capitulo-{a['cap']:02d}/{a['slug']} |\n"
+    apA += f"| {a['cap']} | {a['nombre']} | [capitulo-{a['cap']:02d}/{a['slug']}]({REPO}/capitulo-{a['cap']:02d}/{a['slug']}) |\n"
 body.append(apA.replace("\n## ", "\n### "))
 
 apB = [f"# Apéndice B. Directorio de herramientas", "",
@@ -231,5 +231,14 @@ for _r in sorted(_refs, key=lambda x: x.lower().lstrip("*")):
     _bib += [_r, ""]
 body.append("\n".join(_bib))
 
-open(OUT, "w", encoding="utf8").write("\n\n".join(body))
+def enlazar(md):
+    """Convierte las URL sueltas en enlaces clicables (<url>), sin tocar las que ya son enlaces."""
+    def f(m):
+        u = m.group(0); cola = ""
+        while u and u[-1] in ".,;:":
+            cola = u[-1] + cola; u = u[:-1]
+        return f"<{u}>{cola}"
+    return re.sub(r"(?<![<(\[`])https?://[^\s<>)\]`|]+", f, md)
+
+open(OUT, "w", encoding="utf8").write(enlazar("\n\n".join(body)))
 print("ok", OUT)

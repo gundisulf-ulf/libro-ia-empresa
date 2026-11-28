@@ -17,6 +17,7 @@ Contenido de `build/`:
 - `asistentes.py`, `herramientas.py`, `recursos.py`: datos de los asistentes, de las herramientas comprobadas y de los recursos de cada capítulo.
 - `build_skills.py`: regenera la carpeta `asistentes/` a partir de `asistentes.py`.
 - `post.py`: ajusta el Word final (tamaño 6×9 pulgadas, márgenes, número de página en el pie y actualización del índice al abrir).
+- `formato_ampliado.py`: tipografía de la edición ampliada (cuerpo 10 pt, apartados 14 pt, subapartados 12 pt, encabezados de tabla 12 pt en negrita y celdas 10 pt).
 - `reference.docx`: plantilla de estilos que usa pandoc.
 
 ## Cómo reconstruir el libro
@@ -29,10 +30,11 @@ Edición ampliada (formato KDP 6×9):
 python3 build/build_book.py manuscrito-ampliado salida/libro-ampliado.md
 pandoc salida/libro-ampliado.md --toc --toc-depth=2 \
   --reference-doc build/reference.docx -o salida/tmp.docx
-python3 build/post.py salida/tmp.docx salida/Aplicaciones-IA-Empresa-2026-ampliado.docx
+python3 build/post.py salida/tmp.docx salida/tmp2.docx
+python3 build/formato_ampliado.py salida/tmp2.docx salida/Aplicaciones-IA-Empresa-2026-ampliado.docx
 ```
 
-Edición base: igual, cambiando `manuscrito-ampliado` por `manuscrito`.
+Edición base: igual, cambiando `manuscrito-ampliado` por `manuscrito` y sin el paso `formato_ampliado.py`.
 
 Asistentes:
 
